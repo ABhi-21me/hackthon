@@ -46,17 +46,19 @@ export default function Header() {
           </nav>
           <div className="flex items-center">
             <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => {
-                  const { setTheme, theme } = useTheme();
-                  setTheme(theme === 'light' ? 'dark' : 'light');
-                }}
-                className="rounded-full"
-              >
-                <i className={`text-xl ${useTheme().theme === 'light' ? 'ri-moon-line' : 'ri-sun-line'}`}></i>
-              </Button>
+              {(() => {
+                const { theme, setTheme } = useTheme();
+                return (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                    className="rounded-full"
+                  >
+                    <i className={`text-xl ${theme === 'light' ? 'ri-moon-line' : 'ri-sun-line'}`}></i>
+                  </Button>
+                );
+              })()}
               <div className="relative">
                 {/* Notifications */}
                 <Button variant="ghost" size="icon" className="p-1 rounded-full text-primary hover:bg-gray-100">
