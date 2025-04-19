@@ -35,7 +35,9 @@ const safetySettings = [
 ];
 
 export async function generateCareerAdvice(prompt: string) {
-  // Always return mock data in client-side mock mode
+  console.log("Generating career advice for prompt:", prompt);
+  
+  // Always use mock data if in mock mode
   if (isMockMode) {
     console.log("Using mock data for career advice");
     if (prompt.toLowerCase().includes("learning") || prompt.toLowerCase().includes("skills")) {
@@ -48,13 +50,9 @@ export async function generateCareerAdvice(prompt: string) {
   }
   
   try {
-    // Get the generative model (Gemini Pro)
-    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
-    
-    const systemPrompt = "You are an AI career assistant named Career Guide AI. Your role is to provide personalized career guidance, learning recommendations, and professional development advice. Be helpful, motivational, and professional.";
-    
-    // Start a chat session
-    const chat = model.startChat({
+    // Simpler approach - just generate content directly instead of chat
+    const model = genAI.getGenerativeModel({ 
+      model: "gemini-pro",
       generationConfig: {
         temperature: 0.7,
         topK: 40,
@@ -62,26 +60,35 @@ export async function generateCareerAdvice(prompt: string) {
         maxOutputTokens: 1024,
       },
       safetySettings,
-      history: [
-        {
-          role: "user",
-          parts: [{ text: "What's your role as Career Guide AI?" }],
-        },
-        {
-          role: "model",
-          parts: [{ text: systemPrompt }],
-        },
-      ],
     });
-
-    // Send the user prompt to the model
-    const result = await chat.sendMessage(prompt);
-    const response = await result.response;
     
-    return response.text() || "I couldn't generate career advice at the moment. Please try again later.";
+    const systemPrompt = "You are an AI career assistant named Career Guide AI. Your role is to provide personalized career guidance, learning recommendations, and professional development advice. Be helpful, motivational, and professional. ";
+    
+    // Combine the system prompt with the user query
+    const fullPrompt = `${systemPrompt}\n\nUser query: ${prompt}\n\nYour response:`;
+    
+    // Generate content
+    console.log("Sending request to Gemini with prompt:", fullPrompt.substring(0, 50) + "...");
+    const result = await model.generateContent(fullPrompt);
+    const response = await result.response;
+    const responseText = response.text();
+    console.log("Received response from Gemini");
+    
+    return responseText || "I couldn't generate career advice at the moment. Please try again later.";
   } catch (error) {
     console.error("Error generating career advice:", error);
-    return "I'm having trouble connecting to my knowledge base. Please try again later.";
+    // Provide more detailed error information for debugging
+    if (error instanceof Error) {
+      console.error("Error details:", error.message);
+      console.error("Error stack:", error.stack);
+    }
+    
+    // Fallback to mock data in case of error
+    if (prompt.toLowerCase().includes("learning") || prompt.toLowerCase().includes("skills")) {
+      return "To enhance your skills in web development, I recommend focusing on these three areas: 1) Modern JavaScript frameworks like React and Vue, 2) Backend technologies such as Node.js and Express, and 3) Database design with both SQL and NoSQL solutions. Udemy and Coursera offer excellent courses in these areas. Consider creating a project that integrates all these technologies to build practical experience.";
+    } else {
+      return "I'm having trouble connecting to my knowledge base right now. Based on common career advice, I'd suggest exploring roles that align with your strengths and interests, while continuously developing your skills through online courses and hands-on projects.";
+    }
   }
 }
 

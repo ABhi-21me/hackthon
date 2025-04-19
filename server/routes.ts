@@ -9,10 +9,30 @@ import {
   insertAiCloneSchema,
   insertChatMessageSchema 
 } from "@shared/schema";
-import OpenAI from "openai";
+import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai";
 
-// Initialize OpenAI
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || "demo-key" });
+// Initialize Gemini
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "demo-key");
+
+// Configure safety settings for Gemini
+const safetySettings = [
+  {
+    category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+    threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+  },
+  {
+    category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+    threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+  },
+  {
+    category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+    threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+  },
+  {
+    category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+    threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+  },
+];
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -380,47 +400,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Save user message
       const savedMessage = await storage.createChatMessage(messageData);
       
-      // For a real implementation, we would call OpenAI here
+      // Generate response with Gemini when it's a user message
       if (messageData.sender === 'user') {
         try {
-          // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-          const response = await openai.chat.completions.create({
-            model: "gpt-4o",
-            messages: [
-              {
-                role: "system",
-                content: "You are an AI career assistant named Career Guide AI. Your role is to provide personalized career guidance, learning recommendations, and professional development advice. Be helpful, motivational, and professional."
-              },
-              {
-                role: "user",
-                content: messageData.content
-              }
-            ],
+          console.log("Generating AI response with Gemini for:", messageData.content);
+          
+          // Get the generative model (Gemini Pro)
+          const model = genAI.getGenerativeModel({
+            model: "gemini-pro",
+            generationConfig: {
+              temperature: 0.7,
+              topK: 40,
+              topP: 0.95,
+              maxOutputTokens: 1024,
+            },
+            safetySettings,
           });
+          
+          const systemPrompt = "You are an AI career assistant named Career Guide AI. Your role is to provide personalized career guidance, learning recommendations, and professional development advice. Be helpful, motivational, and professional.";
+          
+          // Combine the system prompt with the user query
+          const fullPrompt = `${systemPrompt}\n\nUser query: ${messageData.content}\n\nYour response:`;
+          
+          // Generate content
+          console.log("Sending request to Gemini");
+          const result = await model.generateContent(fullPrompt);
+          const response = await result.response;
+          const aiMessageContent = response.text();
+          
+          console.log("Received response from Gemini");
           
           // Save AI response
           const aiResponse = await storage.createChatMessage({
             userId: messageData.userId,
             sender: 'ai',
-            content: response.choices[0].message.content || "I'm sorry, I couldn't generate a response."
+            content: aiMessageContent || "I'm sorry, I couldn't generate a response at this time."
           });
           
           // Return both messages
           res.status(201).json([savedMessage, aiResponse]);
         } catch (error) {
-          // If OpenAI call fails, return a default message
+          console.error("Error generating AI response with Gemini:", error);
+          
+          // If Gemini call fails, return a default message
           const aiResponse = await storage.createChatMessage({
             userId: messageData.userId,
             sender: 'ai',
-            content: "I'm here to help with your career questions! What would you like to know?"
+            content: "I'm here to help with your career questions! What would you like to know about your career path or opportunities?"
           });
           
           res.status(201).json([savedMessage, aiResponse]);
         }
       } else {
+        // For non-user messages, just return the saved message
         res.status(201).json(savedMessage);
       }
     } catch (error) {
+      console.error("Error in chat endpoint:", error);
+      
       if (error instanceof ZodError) {
         res.status(400).json({ message: "Invalid data", errors: error.errors });
       } else {
