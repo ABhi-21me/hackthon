@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { User, Skill, AiClone } from '@/lib/types';
 import { currentUser as mockUser, userSkills as mockSkills, aiClone as mockAiClone } from '@/lib/mock-data';
@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 import { generateCareerPathProjection } from '@/lib/openai';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
@@ -117,11 +118,11 @@ export default function CloneCreator() {
   };
 
   // Initialize form with existing data if available
-  useState(() => {
+  useEffect(() => {
     if (aiClone) {
       setCurrentRole(aiClone.currentRole);
     }
-  });
+  }, [aiClone]);
 
   return (
     <Card>
@@ -148,7 +149,6 @@ export default function CloneCreator() {
                     placeholder="e.g., Junior Developer"
                     value={currentRole}
                     onChange={(e) => setCurrentRole(e.target.value)}
-                    defaultValue={aiClone?.currentRole}
                   />
                 </div>
                 

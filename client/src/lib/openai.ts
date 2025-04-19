@@ -26,6 +26,18 @@ try {
 }
 
 export async function generateCareerAdvice(prompt: string) {
+  // Always return mock data in client-side mock mode
+  if (isMockMode) {
+    console.log("Using mock data for career advice");
+    if (prompt.toLowerCase().includes("learning") || prompt.toLowerCase().includes("skills")) {
+      return "To enhance your skills in web development, I recommend focusing on these three areas: 1) Modern JavaScript frameworks like React and Vue, 2) Backend technologies such as Node.js and Express, and 3) Database design with both SQL and NoSQL solutions. Udemy and Coursera offer excellent courses in these areas. Consider creating a project that integrates all these technologies to build practical experience.";
+    } else if (prompt.toLowerCase().includes("interview")) {
+      return "For tech interviews, prepare by practicing coding problems on platforms like LeetCode, studying system design principles, and rehearsing your answers to behavioral questions. Research the company thoroughly and prepare questions that demonstrate your knowledge of their products and culture. Remember to highlight not just your technical skills but also your communication abilities and problem-solving approach.";
+    } else {
+      return "Based on your current skills and experience, I suggest exploring roles in Product Management that combine your technical knowledge with strategic thinking. This career path offers growth opportunities and leverages your existing expertise while developing new management skills. Consider taking a product management certification to make this transition smoother.";
+    }
+  }
+  
   try {
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
@@ -54,6 +66,47 @@ export async function generateCareerPathProjection(
   targetRole: string,
   timeframe: number
 ) {
+  // Always return mock data in the client-side mock mode
+  if (isMockMode) {
+    console.log("Using mock data for career path projection");
+    return {
+      projections: [
+        {
+          years: 2,
+          role: "Senior " + currentRole,
+          skills: skills.map(skill => ({
+            name: skill.name,
+            level: Math.min(skill.proficiency + 15, 100)
+          }))
+        },
+        {
+          years: 5,
+          role: targetRole || "Tech Lead",
+          skills: skills.map(skill => ({
+            name: skill.name,
+            level: Math.min(skill.proficiency + 30, 100)
+          }))
+        }
+      ],
+      skillGaps: [
+        {
+          name: "Leadership",
+          priority: "High",
+          currentLevel: 30,
+          targetLevel: 80,
+          actions: ["Take a leadership course", "Lead a small team project"]
+        },
+        {
+          name: "Communication",
+          priority: "Medium",
+          currentLevel: 50,
+          targetLevel: 90,
+          actions: ["Join Toastmasters", "Practice presenting at team meetings"]
+        }
+      ]
+    };
+  }
+  
   try {
     const skillsText = skills.map(skill => `${skill.name} (${skill.proficiency}% proficiency)`).join(", ");
     
@@ -97,6 +150,7 @@ export async function generateCareerPathProjection(
     };
   } catch (error) {
     console.error("Error generating career path projection:", error);
+    // Fallback to mock data if an error occurs
     return {
       projections: [
         {
@@ -109,7 +163,7 @@ export async function generateCareerPathProjection(
         },
         {
           years: 5,
-          role: targetRole,
+          role: targetRole || "Tech Lead",
           skills: skills.map(skill => ({
             name: skill.name,
             level: Math.min(skill.proficiency + 30, 100)
@@ -144,6 +198,21 @@ export async function generateResumeFeedback(
     certifications: string[];
   }
 ) {
+  // Always return mock data in client-side mock mode
+  if (isMockMode) {
+    console.log("Using mock data for resume feedback");
+    return {
+      strength: "Moderate",
+      scores: [
+        { category: "Technical Skills", score: 75 },
+        { category: "Experience", score: 70 },
+        { category: "Education", score: 80 },
+        { category: "Certifications", score: 60 }
+      ],
+      suggestions: ["Add more specific technical skills", "Quantify your achievements"]
+    };
+  }
+  
   try {
     const prompt = `
       Provide feedback on this resume data:
