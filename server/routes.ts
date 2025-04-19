@@ -12,6 +12,7 @@ import {
 import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai";
 
 // Initialize Gemini
+console.log("Initializing Gemini with API key:", process.env.GEMINI_API_KEY ? "Available" : "Not available");
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "demo-key");
 
 // Configure safety settings for Gemini
@@ -394,74 +395,112 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   app.post("/api/chat", async (req, res) => {
+    console.log("Received chat request:", req.body);
+    
     try {
       const messageData = insertChatMessageSchema.parse(req.body);
       
       // Save user message
       const savedMessage = await storage.createChatMessage(messageData);
+      console.log("Saved user message:", savedMessage);
       
       // Generate response with Gemini when it's a user message
       if (messageData.sender === 'user') {
         try {
           console.log("Generating AI response with Gemini for:", messageData.content);
           
-          // Get the generative model (Gemini Pro)
-          const model = genAI.getGenerativeModel({
-            model: "gemini-pro",
-            generationConfig: {
-              temperature: 0.7,
-              topK: 40,
-              topP: 0.95,
-              maxOutputTokens: 1024,
-            },
-            safetySettings,
-          });
-          
-          const systemPrompt = "You are an AI career assistant named Career Guide AI. Your role is to provide personalized career guidance, learning recommendations, and professional development advice. Be helpful, motivational, and professional.";
-          
-          // Combine the system prompt with the user query
-          const fullPrompt = `${systemPrompt}\n\nUser query: ${messageData.content}\n\nYour response:`;
-          
-          // Generate content
-          console.log("Sending request to Gemini");
-          const result = await model.generateContent(fullPrompt);
-          const response = await result.response;
-          const aiMessageContent = response.text();
-          
-          console.log("Received response from Gemini");
-          
-          // Save AI response
-          const aiResponse = await storage.createChatMessage({
-            userId: messageData.userId,
-            sender: 'ai',
-            content: aiMessageContent || "I'm sorry, I couldn't generate a response at this time."
-          });
-          
-          // Return both messages
-          res.status(201).json([savedMessage, aiResponse]);
+          // Simplified approach - handle API requests with more robust error handling
+          try {
+            // Make sure the API key is valid
+            if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === "demo-key") {
+              throw new Error("Invalid or missing Gemini API key");
+            }
+            
+            // Get the generative model (Gemini Pro)
+            const model = genAI.getGenerativeModel({
+              model: "gemini-pro",
+              generationConfig: {
+                temperature: 0.7,
+                topK: 40,
+                topP: 0.95,
+                maxOutputTokens: 1024,
+              },
+              safetySettings,
+            });
+            
+            const systemPrompt = "You are an AI career assistant named Career Guide AI. Your role is to provide personalized career guidance, learning recommendations, and professional development advice. Keep responses concise and focused. Be helpful, motivational, and professional.";
+            
+            // Combine the system prompt with the user query
+            const fullPrompt = `${systemPrompt}\n\nUser query: ${messageData.content}\n\nYour response:`;
+            
+            // Generate content
+            console.log("Sending request to Gemini API");
+            const result = await model.generateContent(fullPrompt);
+            
+            if (!result) {
+              throw new Error("No result returned from Gemini API");
+            }
+            
+            const response = await result.response;
+            
+            if (!response) {
+              throw new Error("No response object in Gemini result");
+            }
+            
+            const aiMessageContent = response.text();
+            
+            if (!aiMessageContent) {
+              throw new Error("Empty text in Gemini response");
+            }
+            
+            console.log("Received response from Gemini:", aiMessageContent.substring(0, 50) + "...");
+            
+            // Save AI response
+            const aiResponse = await storage.createChatMessage({
+              userId: messageData.userId,
+              sender: 'ai',
+              content: aiMessageContent
+            });
+            
+            // Return both messages
+            return res.status(201).json([savedMessage, aiResponse]);
+          } catch (apiError) {
+            console.error("Gemini API error details:", apiError);
+            
+            // Create a fallback response with more specific error information
+            const errorMessage = `I'm having trouble generating a response due to a technical issue: ${apiError.message || "Unknown error"}. Please try again with a different question.`;
+            
+            const aiResponse = await storage.createChatMessage({
+              userId: messageData.userId,
+              sender: 'ai',
+              content: errorMessage
+            });
+            
+            return res.status(201).json([savedMessage, aiResponse]);
+          }
         } catch (error) {
-          console.error("Error generating AI response with Gemini:", error);
+          console.error("Critical error in AI chat generation:", error);
           
-          // If Gemini call fails, return a default message
+          // If everything fails, return a default message
           const aiResponse = await storage.createChatMessage({
             userId: messageData.userId,
             sender: 'ai',
-            content: "I'm here to help with your career questions! What would you like to know about your career path or opportunities?"
+            content: "I encountered an unexpected error. Please try again with a different question or check your connection."
           });
           
-          res.status(201).json([savedMessage, aiResponse]);
+          return res.status(201).json([savedMessage, aiResponse]);
         }
       } else {
         // For non-user messages, just return the saved message
-        res.status(201).json(savedMessage);
+        return res.status(201).json(savedMessage);
       }
     } catch (error) {
       console.error("Error in chat endpoint:", error);
       
       if (error instanceof ZodError) {
-        res.status(400).json({ message: "Invalid data", errors: error.errors });
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
       } else {
-        res.status(500).json({ message: "Failed to send message" });
+        return res.status(500).json({ message: "Failed to send message" });
       }
     }
   });
