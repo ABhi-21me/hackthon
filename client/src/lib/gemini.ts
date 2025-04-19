@@ -52,7 +52,7 @@ export async function generateCareerAdvice(prompt: string) {
   try {
     // Simpler approach - just generate content directly instead of chat
     const model = genAI.getGenerativeModel({ 
-      model: "gemini-pro",
+      model: "gemini-1.5-flash",
       generationConfig: {
         temperature: 0.7,
         topK: 40,
@@ -140,8 +140,8 @@ export async function generateCareerPathProjection(
   }
   
   try {
-    // Get the generative model (Gemini Pro)
-    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+    // Get the generative model (Gemini 1.5 Flash)
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
     
     const skillsText = skills.map(skill => `${skill.name} (${skill.proficiency}% proficiency)`).join(", ");
     
@@ -261,8 +261,8 @@ export async function generateResumeFeedback(
   }
   
   try {
-    // Get the generative model (Gemini Pro)
-    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+    // Get the generative model (Gemini 1.5 Flash)
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
     
     const prompt = `
       Provide feedback on this resume data:

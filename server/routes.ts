@@ -416,9 +416,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
               throw new Error("Invalid or missing Gemini API key");
             }
             
-            // Get the generative model (Gemini Pro)
+            // Get the generative model (Gemini 1.5 Flash)
             const model = genAI.getGenerativeModel({
-              model: "gemini-pro",
+              model: "gemini-1.5-flash",
               generationConfig: {
                 temperature: 0.7,
                 topK: 40,
@@ -464,11 +464,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             // Return both messages
             return res.status(201).json([savedMessage, aiResponse]);
-          } catch (apiError) {
+          } catch (apiError: any) {
             console.error("Gemini API error details:", apiError);
             
             // Create a fallback response with more specific error information
-            const errorMessage = `I'm having trouble generating a response due to a technical issue: ${apiError.message || "Unknown error"}. Please try again with a different question.`;
+            const errorMessage = `I'm having trouble generating a response due to a technical issue: ${apiError?.message || "Unknown error"}. Please try again with a different question.`;
             
             const aiResponse = await storage.createChatMessage({
               userId: messageData.userId,
