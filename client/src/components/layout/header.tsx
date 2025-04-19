@@ -44,12 +44,25 @@ export default function Header() {
             </Link>
           </nav>
           <div className="flex items-center">
-            <div className="mr-3 relative">
-              {/* Notifications */}
-              <Button variant="ghost" size="icon" className="p-1 rounded-full text-primary hover:bg-gray-100">
-                <i className="ri-notification-3-line text-xl"></i>
-                <span className="absolute top-0 right-0 block h-4 w-4 rounded-full bg-[#FF6B6B] text-white text-xs font-mono flex items-center justify-center">3</span>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  const { setTheme, theme } = useTheme();
+                  setTheme(theme === 'light' ? 'dark' : 'light');
+                }}
+                className="rounded-full"
+              >
+                <i className={`text-xl ${useTheme().theme === 'light' ? 'ri-moon-line' : 'ri-sun-line'}`}></i>
               </Button>
+              <div className="relative">
+                {/* Notifications */}
+                <Button variant="ghost" size="icon" className="p-1 rounded-full text-primary hover:bg-gray-100">
+                  <i className="ri-notification-3-line text-xl"></i>
+                  <span className="absolute top-0 right-0 block h-4 w-4 rounded-full bg-[#FF6B6B] text-white text-xs font-mono flex items-center justify-center">3</span>
+                </Button>
+              </div>
             </div>
             <div className="relative">
               {/* Profile Dropdown */}

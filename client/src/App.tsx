@@ -7,6 +7,7 @@ import Opportunities from "@/pages/opportunities";
 import CareerPaths from "@/pages/career-paths";
 import Learning from "@/pages/learning";
 import AppLayout from "@/components/layout/app-layout";
+import { ThemeProvider } from "@/lib/theme-provider";
 
 function Router() {
   return (
@@ -24,9 +25,11 @@ function Router() {
 
 function App() {
   return (
-    <AppLayout>
-      <Router />
-    </AppLayout>
+    <ThemeProvider defaultTheme="light">
+      <AppLayout>
+        <Router />
+      </AppLayout>
+    </ThemeProvider>
   );
 }
 
