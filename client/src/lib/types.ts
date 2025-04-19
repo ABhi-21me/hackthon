@@ -134,6 +134,22 @@ export interface ProgressCardProps {
   actionLink: string;
 }
 
+export interface Company {
+  name: string;
+  logo: string;
+}
+
+export interface Opportunity {
+  id: number;
+  title: string;
+  company: Company;
+  location: string;
+  type: string;
+  match?: number;
+  salary?: string;
+  requirements: string[];
+}
+
 export interface OpportunityCardProps {
   opportunity: Opportunity;
   onApply: (id: number) => void;

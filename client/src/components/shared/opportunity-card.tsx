@@ -15,16 +15,20 @@ export default function OpportunityCard({
 
   return (
     <div className="bg-white rounded-xl overflow-hidden shadow-md hover:translate-y-[-5px] hover:shadow-lg transition-all duration-300">
-      <div className="h-28 bg-primary/10 flex items-center justify-center p-4">
+      <div className="h-28 bg-primary/10 flex items-center justify-center p-4 relative overflow-hidden">
         {opportunity.company?.logo ? (
           <img 
             src={opportunity.company.logo} 
             alt={`${opportunity.company.name} logo`} 
-            className="h-12" 
+            className="h-16 object-contain hover:scale-105 transition-transform duration-200"
+            onError={(e) => {
+              const target = e.target as HTMLImageElement;
+              target.src = `https://placehold.co/200x100/4F46E5/ffffff?text=${opportunity.company.name.charAt(0)}`;
+            }}
           />
         ) : (
-          <div className="h-12 w-12 bg-gray-200 rounded-full flex items-center justify-center">
-            <span className="text-gray-500">{opportunity.company?.name?.charAt(0) || "C"}</span>
+          <div className="h-16 w-16 bg-primary/20 rounded-xl flex items-center justify-center">
+            <span className="text-primary text-2xl font-bold">{opportunity.company?.name?.charAt(0) || "C"}</span>
           </div>
         )}
       </div>
