@@ -12,8 +12,12 @@ import {
 import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai";
 
 // Initialize Gemini
-console.log("Initializing Gemini with API key:", process.env.GEMINI_API_KEY ? "Available" : "Not available");
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "demo-key");
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+if (!GEMINI_API_KEY) {
+  console.error("GEMINI_API_KEY not found in environment variables!");
+}
+console.log("Initializing Gemini with key:", GEMINI_API_KEY ? "Available" : "Not available");
+const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
 // Configure safety settings for Gemini
 const safetySettings = [
