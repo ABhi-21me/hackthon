@@ -22,7 +22,7 @@ export default function Header() {
               <div className="h-10 w-10 rounded-md bg-primary flex items-center justify-center">
                 <span className="text-white font-bold font-poppins">CF</span>
               </div>
-              <span className="ml-2 text-xl font-poppins font-bold text-primary">CareerForge</span>
+              <span className="ml-2 text-xl font-poppins font-bold text-primary">CareerPath</span>
               <span className="ml-1 text-sm text-[#FF6B6B] font-mono">AI</span>
             </div>
           </div>
