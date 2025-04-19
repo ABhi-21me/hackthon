@@ -3,10 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ChatMessage } from '@/lib/types';
-import { chatMessages as mockChatMessages } from '@/lib/mock-data';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
-import { generateCareerAdvice } from '@/lib/gemini';
 import { Send, RefreshCw } from 'lucide-react';
 
 interface ChatInterfaceProps {
@@ -29,7 +27,7 @@ export default function ChatInterface({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   
-  // Pull initial messages from server (use endpoint to get chat history)
+  // Pull initial messages from server
   const { data: messages = [], isLoading } = useQuery<ChatMessage[]>({
     queryKey: [`/api/users/${userId}/chat`],
   });
@@ -40,53 +38,20 @@ export default function ChatInterface({
       setIsProcessing(true);
       
       try {
-        // For simplified mode, use the Gemini API directly
-        if (simplified) {
-          console.log("Using simplified mode with Gemini");
-          const userMessage = { 
-            id: Date.now(), 
-            userId, 
-            sender: 'user', 
-            content, 
-            timestamp: new Date().toISOString() 
-          } as ChatMessage;
-          
-          // Add user message first
-          queryClient.setQueryData([`/api/users/${userId}/chat`], (old: ChatMessage[] = []) => {
-            return [...old, userMessage];
-          });
-          
-          // Get AI response
-          const aiResponse = await generateCareerAdvice(content);
-          console.log("Received AI response:", aiResponse.substring(0, 50) + "...");
-          
-          // Create AI message
-          const aiMessage = { 
-            id: Date.now() + 1, 
-            userId, 
-            sender: 'ai', 
-            content: aiResponse, 
-            timestamp: new Date().toISOString() 
-          } as ChatMessage;
-          
-          return [userMessage, aiMessage];
-        } else {
-          // Use the server API for regular mode
-          console.log("Using server API mode");
-          const response = await apiRequest('POST', '/api/chat', {
-            userId,
-            sender: 'user',
-            content
-          });
-          
-          if (!response.ok) {
-            throw new Error(`Server returned ${response.status}: ${response.statusText}`);
-          }
-          
-          const responseData = await response.json();
-          console.log("Server response:", responseData);
-          return responseData;
+        // Always use the server API for reliability
+        const response = await apiRequest('POST', '/api/chat', {
+          userId,
+          sender: 'user',
+          content
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Server returned ${response.status}: ${response.statusText}`);
         }
+        
+        const responseData = await response.json();
+        console.log("Server response:", responseData);
+        return responseData;
       } catch (error) {
         console.error('Error sending message:', error);
         throw error;
@@ -95,30 +60,8 @@ export default function ChatInterface({
       }
     },
     onSuccess: (newMessages) => {
-      if (simplified) {
-        // In simplified mode, we update the local state with just the AI message
-        // (user message was already added)
-        if (newMessages.length > 1) {
-          queryClient.setQueryData([`/api/users/${userId}/chat`], (old: ChatMessage[] = []) => {
-            // Find if we already have the user message to avoid duplicates
-            const userMessageExists = old.some(m => 
-              m.sender === 'user' && m.content === newMessages[0].content && 
-              Date.now() - new Date(m.timestamp).getTime() < 10000
-            );
-            
-            // If user message exists, just add the AI response
-            if (userMessageExists) {
-              return [...old, newMessages[1]];
-            }
-            
-            // Otherwise add both messages
-            return [...old, newMessages[1]];
-          });
-        }
-      } else {
-        // In regular mode, we invalidate the query to fetch fresh data
-        queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}/chat`] });
-      }
+      // Just invalidate the query to refetch messages from server
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}/chat`] });
       
       // Scroll to the bottom after new messages are added
       setTimeout(() => {
