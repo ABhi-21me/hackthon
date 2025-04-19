@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
+import { useTheme } from '@/lib/theme-provider';
 import { useQuery } from '@tanstack/react-query';
 import { User } from '@/lib/types';
 import { currentUser as mockUser } from '@/lib/mock-data';
