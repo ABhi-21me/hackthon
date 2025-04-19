@@ -230,6 +230,7 @@ export default function Learning() {
           <CardContent className="p-0">
             <div className="px-4">
               <ChatInterface 
+                userId={1}
                 placeholder="Ask about learning resources..."
                 presetMessages={[
                   "Recommend resources for System Architecture",
@@ -237,6 +238,7 @@ export default function Learning() {
                   "Create a learning plan for becoming a Technical Lead"
                 ]}
                 simplified={true}
+                className="w-full"
               />
             </div>
           </CardContent>
