@@ -29,10 +29,9 @@ export default function ChatInterface({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   
-  // Pull initial messages from mock data or server
-  const { data: messages = mockChatMessages, isLoading } = useQuery<ChatMessage[]>({
+  // Pull initial messages from server (use endpoint to get chat history)
+  const { data: messages = [], isLoading } = useQuery<ChatMessage[]>({
     queryKey: [`/api/users/${userId}/chat`],
-    initialData: mockChatMessages,
   });
 
   const sendMessageMutation = useMutation({
