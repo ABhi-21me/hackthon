@@ -6,6 +6,7 @@ import { ChatMessage } from '@/lib/types';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import { Send, RefreshCw } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 interface ChatInterfaceProps {
   userId?: number;
@@ -118,32 +119,47 @@ export default function ChatInterface({
         ) : (
           <div className="space-y-4">
             {messages?.map((msg, index) => (
-              <div 
+              <motion.div 
                 key={`${msg.id}-${index}`} 
                 className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ 
+                  duration: 0.3, 
+                  delay: index * 0.1 > 0.5 ? 0.5 : index * 0.1 
+                }}
               >
                 {msg.sender === 'ai' && (
-                  <div className="h-8 w-8 rounded-full bg-primary flex-shrink-0 flex items-center justify-center text-white text-sm mr-2">
+                  <motion.div 
+                    className="h-8 w-8 rounded-full bg-primary flex-shrink-0 flex items-center justify-center text-white text-sm mr-2"
+                    whileHover={{ scale: 1.1 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 10 }}
+                  >
                     AI
-                  </div>
+                  </motion.div>
                 )}
                 
-                <div 
+                <motion.div 
                   className={`${
                     msg.sender === 'ai'
                       ? 'bg-primary/10 text-gray-800 py-2 px-4 rounded-lg rounded-tl-none'
                       : 'bg-gray-200 text-gray-800 py-2 px-4 rounded-lg rounded-tr-none'
                   } max-w-[80%]`}
+                  whileHover={{ scale: 1.01 }}
                 >
                   <p className="text-sm whitespace-pre-line">{msg.content}</p>
-                </div>
+                </motion.div>
                 
                 {msg.sender === 'user' && (
-                  <div className="h-8 w-8 rounded-full bg-gray-500 flex-shrink-0 flex items-center justify-center text-white text-sm ml-2">
+                  <motion.div 
+                    className="h-8 w-8 rounded-full bg-gray-500 flex-shrink-0 flex items-center justify-center text-white text-sm ml-2"
+                    whileHover={{ scale: 1.1 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 10 }}
+                  >
                     YOU
-                  </div>
+                  </motion.div>
                 )}
-              </div>
+              </motion.div>
             ))}
             <div ref={messagesEndRef} />
           </div>
@@ -170,24 +186,48 @@ export default function ChatInterface({
       
       {/* Message Input */}
       <form className="flex" onSubmit={handleSendMessage}>
-        <Input
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder={placeholder}
-          className="flex-grow rounded-l-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
-          disabled={isProcessing || sendMessageMutation.isPending}
-        />
-        <Button 
-          type="submit"
-          className="bg-primary text-white rounded-r-lg px-4 py-2 flex items-center justify-center hover:bg-primary/90"
-          disabled={isProcessing || sendMessageMutation.isPending || !message.trim()}
+        <motion.div
+          className="flex-grow"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          whileFocus={{ scale: 1.01 }}
         >
-          {isProcessing || sendMessageMutation.isPending ? (
-            <RefreshCw className="h-4 w-4 animate-spin" />
-          ) : (
-            <Send className="h-4 w-4" />
-          )}
-        </Button>
+          <Input
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder={placeholder}
+            className="w-full rounded-l-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
+            disabled={isProcessing || sendMessageMutation.isPending}
+          />
+        </motion.div>
+        <motion.div
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <Button 
+            type="submit"
+            className="bg-primary text-white rounded-r-lg px-4 py-2 flex items-center justify-center hover:bg-primary/90"
+            disabled={isProcessing || sendMessageMutation.isPending || !message.trim()}
+          >
+            {isProcessing || sendMessageMutation.isPending ? (
+              <RefreshCw className="h-4 w-4 animate-spin" />
+            ) : (
+              <motion.div
+                animate={{ 
+                  y: [0, -2, 0],
+                }}
+                transition={{ 
+                  duration: 1.5,
+                  repeat: Infinity,
+                  repeatType: "loop"
+                }}
+              >
+                <Send className="h-4 w-4" />
+              </motion.div>
+            )}
+          </Button>
+        </motion.div>
       </form>
     </div>
   );
