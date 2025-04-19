@@ -16,8 +16,8 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 if (!GEMINI_API_KEY) {
   console.error("GEMINI_API_KEY not found in environment variables!");
 }
-console.log("Initializing Gemini with key:", GEMINI_API_KEY ? "Available" : "Not available");
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+console.log("Initializing Gemini...");
+const genAI = new GoogleGenerativeAI(GEMINI_API_KEY || "mock-key");
 
 // Configure safety settings for Gemini
 const safetySettings = [
