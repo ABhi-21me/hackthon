@@ -6,7 +6,7 @@ import { ChatMessage } from '@/lib/types';
 import { chatMessages as mockChatMessages } from '@/lib/mock-data';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
-import { generateCareerAdvice } from '@/lib/openai';
+import { generateCareerAdvice } from '@/lib/gemini';
 
 interface ChatInterfaceProps {
   userId?: number;
