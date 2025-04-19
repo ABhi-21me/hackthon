@@ -3,15 +3,20 @@ import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/ge
 // We'll use the real Gemini API since we have a valid API key
 const isMockMode = false;
 
-// Initialize the Gemini API
+// Initialize the Gemini API with fallback to mock mode
 let genAI: GoogleGenerativeAI;
 
 try {
-  genAI = new GoogleGenerativeAI(isMockMode ? "mock-key" : import.meta.env.VITE_GEMINI_API_KEY);
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+  if (!apiKey || apiKey === "mock-key") {
+    console.log("No valid Gemini API key found, using mock mode");
+    genAI = new GoogleGenerativeAI("mock-key");
+  } else {
+    genAI = new GoogleGenerativeAI(apiKey);
+  }
 } catch (error) {
   console.error("Error initializing Gemini:", error);
-  // Create fallback minimal implementation
-  genAI = {} as GoogleGenerativeAI;
+  genAI = new GoogleGenerativeAI("mock-key");
 }
 
 // Configure safety settings for Gemini
