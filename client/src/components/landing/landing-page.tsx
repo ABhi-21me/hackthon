@@ -1,9 +1,9 @@
 
 import { Button } from '@/components/ui/button';
-import { useNavigate } from 'wouter';
+import { useLocation } from 'wouter';
 
 export default function LandingPage() {
-  const [, navigate] = useNavigate();
+  const [, setLocation] = useLocation();
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-primary/10 via-primary/5 to-primary/10">
@@ -29,7 +29,7 @@ export default function LandingPage() {
 
         <Button 
           className="bg-primary hover:bg-primary/90 text-white px-8 py-6 text-xl rounded-full"
-          onClick={() => navigate('/dashboard')}
+          onClick={() => setLocation('/dashboard')}
         >
           Get Started
           <i className="ri-arrow-right-line ml-2"></i>
