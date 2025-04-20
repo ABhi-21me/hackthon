@@ -3,6 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import LandingPage from "@/components/landing/landing-page";
+import RegistrationForm from "@/components/auth/registration-form";
 import AiClone from "@/pages/ai-clone";
 import Opportunities from "@/pages/opportunities";
 import CareerPaths from "@/pages/career-paths";
@@ -14,6 +15,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
+      <Route path="/register" component={RegistrationForm} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/ai-clone" component={AiClone} />
       <Route path="/opportunities" component={Opportunities} />
